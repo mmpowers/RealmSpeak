@@ -3,11 +3,14 @@ package com.robin.game.objects;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Random;
+
+import com.robin.general.util.RandomNumber;
 
 public class GameCommandOrderSetup extends GameCommand {
 
 	public static String NAME = "OrderSetup";
-	
+
 	public GameCommandOrderSetup(GameSetup gameSetup) {
 		super(gameSetup);
 	}
@@ -25,9 +28,14 @@ public class GameCommandOrderSetup extends GameCommand {
 				hold.addAll(go.getHold());
 				if (hold==null || hold.isEmpty()) continue;
 				go.clearHold();
-				
-				Collections.shuffle(hold);
-				Collections.shuffle(hold);
+
+				if (RandomNumber.getUseRandomNumberGeneratorForSetup()) {
+					seededShuffle(hold);
+					seededShuffle(hold);
+				} else {
+					Collections.shuffle(hold);
+					Collections.shuffle(hold);
+				}
 				Collections.sort(hold,new Comparator<GameObject>() {
 					public int compare(GameObject g1,GameObject g2) {
 						return getOrderNumber(g1)-getOrderNumber(g2);
@@ -58,7 +66,16 @@ public class GameCommandOrderSetup extends GameCommand {
 			if (go.hasThisAttribute("armor") && go.hasThisAttribute("armor_thrust") && go.hasThisAttribute("armor_swing")) return 9;
 		}
 		if (go.hasThisAttribute("denizen")) return 10;
-		
+
 		return 0;
+	}
+
+	private static <T> void seededShuffle(ArrayList<T> list) {
+		for (int i = list.size() - 1; i > 0; i--) {
+			int j = RandomNumber.getRandom(i + 1);
+			T tmp = list.get(i);
+			list.set(i, list.get(j));
+			list.set(j, tmp);
+		}
 	}
 }
