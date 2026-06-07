@@ -25,9 +25,10 @@ public class ButtonOptionDialog extends AggressiveDialog {
 	private ArrayList<Box> buttonBoxes;
 	
 	private boolean finished = false;
-	
+	private Object firstObject = null;
+
 	private Font buttonFont = null;
-	
+
 	private int maxIconHeight = 0;
 	private int columns;
 	
@@ -148,6 +149,7 @@ public class ButtonOptionDialog extends AggressiveDialog {
 			string = html.toString();
 		}
 		if (objectNameHash.get(key)==null) {
+			if (firstObject == null) firstObject = object;
 			JButton button = new JButton(string);
 			if (buttonFont!=null) {
 				button.setFont(buttonFont);
@@ -219,10 +221,15 @@ public class ButtonOptionDialog extends AggressiveDialog {
 		if (val && !finished) {
 			finished = true;
 		}
+		// In headless mode, auto-select the first option instead of blocking
+		if (val && java.awt.GraphicsEnvironment.isHeadless() && selectedObject == null && firstObject != null) {
+			selectedObject = firstObject;
+			return;
+		}
 		super.pack();
 		updateButtonSizes();
 		setSize(getPreferredSize());
-		
+
 		super.setVisible(val);
 	}
 	private void updateButtonSizes() {

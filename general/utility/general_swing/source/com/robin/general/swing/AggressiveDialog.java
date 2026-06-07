@@ -49,13 +49,12 @@ public class AggressiveDialog extends JDialog {
 	}
 	public void setVisible(boolean val) {
 		super.setVisible(val);
+		if (parent == null) return;
 		if (val) {
-			// While this dialog is visible, the window listener should be in place
-			parent.removeWindowListener(windowAdapter); // just in case
+			parent.removeWindowListener(windowAdapter);
 			parent.addWindowListener(windowAdapter);
 		}
 		else {
-			// When the dialog is not visible, the window listener on the parent does not need to be in place
 			parent.removeWindowListener(windowAdapter);
 		}
 	}

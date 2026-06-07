@@ -371,9 +371,11 @@ public class DieRoller extends JComponent {
 		updateSize();
 	}
 	public ImageIcon getIcon() {
+		if (GraphicsEnvironment.isHeadless()) return new ImageIcon();
 		return new ImageIcon(getImage());
 	}
 	public Image getImage() {
+		if (GraphicsEnvironment.isHeadless()) return null;
 		Dimension size = getPreferredSize();
 		BufferedImage image = new BufferedImage(size.width,size.height,BufferedImage.TYPE_4BYTE_ABGR);
 		paintComponent(image.getGraphics());

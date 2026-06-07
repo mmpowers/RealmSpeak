@@ -252,6 +252,18 @@ public abstract class Meeting extends Trade {
 			RealmPaymentDialog.receiveItemNoBoon(getParentFrame(),hostPrefs,character,tradeInfo,merchandise,false,getListener());
 			return;
 		}
+		if (java.awt.GraphicsEnvironment.isHeadless()) {
+			// Headless mode: skip dialog, deduct gold, transfer item directly
+			RealmComponent merchandiseRc = RealmComponent.getRealmComponent(merchandise);
+			int price = mult * TreasureUtility.getBasePrice(tradeInfo.getTrader(),merchandiseRc);
+			if (character.getGold() < price) {
+				return; // can't afford
+			}
+			character.addGold(-price);
+			HostPrefWrapper hostPrefs = HostPrefWrapper.findHostPrefs(character.getGameObject().getGameData());
+			RealmPaymentDialog.receiveItemNoBoon(getParentFrame(),hostPrefs,character,tradeInfo,merchandise,false,getListener());
+			return;
+		}
 		// Everything is handled by the RealmPaymentDialog now.
 		RealmPaymentDialog dialog = new RealmPaymentDialog(getParentFrame(),"TRADE",character,tradeInfo,merchandise,mult,getListener());
 		dialog.setVisible(true);
